@@ -35,9 +35,17 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: rp
+        # A release PR merged while this runs leaves a duplicate PR and a failure;
+        # the guard below closes the one and passes the other.
+        continue-on-error: true
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - uses: yschimke/renovate-config/.github/actions/release-please-guard@main # zizmor: ignore[unpinned-uses]
+        if: ${{ !cancelled() }}
+        with:
+          outcome: ${{ steps.rp.outcome }}
 
   # Not gated on `release_created`: the action can create the release and then fail in its PR
   # pass (release-please-action#1203), and a re-run reports `release_created=false` for a release
